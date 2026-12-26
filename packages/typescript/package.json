@@ -6,7 +6,7 @@
   "homepage": "https://docs.7silikon.com/apis/",
   "repository": {
     "type": "git",
-    "url": "https://github.com/semanticsumit/7silikon-sdks.git",
+    "url": "git+https://github.com/semanticsumit/7silikon-sdks.git",
     "directory": "packages/typescript"
   },
   "license": "MIT",
