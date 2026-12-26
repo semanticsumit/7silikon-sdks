@@ -113,11 +113,9 @@ class STTSwarnaApi {
 
     bool hasFields = false;
     final mp = MultipartRequest('POST', Uri.parse(path));
-    if (audio != null) {
-      hasFields = true;
-      mp.fields[r'audio'] = audio.field;
-      mp.files.add(audio);
-    }
+    hasFields = true;
+    mp.fields[r'audio'] = audio.field;
+    mp.files.add(audio);
     if (language != null) {
       hasFields = true;
       mp.fields[r'language'] = parameterToString(language);

@@ -96,7 +96,7 @@ class TtsStreamRequest {
         text: mapValueOfType<String>(json, r'text')!,
         language: mapValueOfType<String>(json, r'language'),
         voice: mapValueOfType<String>(json, r'voice'),
-        format: TtsStreamRequestFormatEnum.fromJson(json[r'format']) ?? 'wav',
+        format: TtsStreamRequestFormatEnum.fromJson(json[r'format']) ?? TtsStreamRequestFormatEnum.wav,
       );
     }
     return null;

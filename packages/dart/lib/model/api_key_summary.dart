@@ -122,7 +122,7 @@ class ApiKeySummary {
         id: mapValueOfType<String>(json, r'id')!,
         name: mapValueOfType<String>(json, r'name')!,
         prefix: mapValueOfType<String>(json, r'prefix')!,
-        scopes: CreateApiKeyRequestScopesEnum.listFromJson(json[r'scopes']),
+        scopes: ApiKeySummaryScopesEnum.listFromJson(json[r'scopes']),
         expiresAt: mapDateTime(json, r'expiresAt', r''),
         lastUsedAt: mapDateTime(json, r'lastUsedAt', r''),
         revokedAt: mapDateTime(json, r'revokedAt', r''),
@@ -182,9 +182,9 @@ class ApiKeySummary {
 }
 
 
-class CreateApiKeyRequestScopesEnum {
+class ApiKeySummaryScopesEnum {
   /// Instantiate a new enum with the provided [value].
-  const CreateApiKeyRequestScopesEnum._(this.value);
+  const ApiKeySummaryScopesEnum._(this.value);
 
   /// The underlying value of this enum member.
   final String value;
@@ -194,14 +194,14 @@ class CreateApiKeyRequestScopesEnum {
 
   String toJson() => value;
 
-  static const tts = CreateApiKeyRequestScopesEnum._(r'tts');
-  static const stt = CreateApiKeyRequestScopesEnum._(r'stt');
-  static const calls = CreateApiKeyRequestScopesEnum._(r'calls');
-  static const agents = CreateApiKeyRequestScopesEnum._(r'agents');
-  static const ingest = CreateApiKeyRequestScopesEnum._(r'ingest');
+  static const tts = ApiKeySummaryScopesEnum._(r'tts');
+  static const stt = ApiKeySummaryScopesEnum._(r'stt');
+  static const calls = ApiKeySummaryScopesEnum._(r'calls');
+  static const agents = ApiKeySummaryScopesEnum._(r'agents');
+  static const ingest = ApiKeySummaryScopesEnum._(r'ingest');
 
-  /// List of all possible values in this [enum][CreateApiKeyRequestScopesEnum].
-  static const values = <CreateApiKeyRequestScopesEnum>[
+  /// List of all possible values in this [enum][ApiKeySummaryScopesEnum].
+  static const values = <ApiKeySummaryScopesEnum>[
     tts,
     stt,
     calls,
@@ -209,13 +209,13 @@ class CreateApiKeyRequestScopesEnum {
     ingest,
   ];
 
-  static CreateApiKeyRequestScopesEnum? fromJson(dynamic value) => CreateApiKeyRequestScopesEnumTypeTransformer().decode(value);
+  static ApiKeySummaryScopesEnum? fromJson(dynamic value) => ApiKeySummaryScopesEnumTypeTransformer().decode(value);
 
-  static List<CreateApiKeyRequestScopesEnum> listFromJson(dynamic json, {bool growable = false,}) {
-    final result = <CreateApiKeyRequestScopesEnum>[];
+  static List<ApiKeySummaryScopesEnum> listFromJson(dynamic json, {bool growable = false,}) {
+    final result = <ApiKeySummaryScopesEnum>[];
     if (json is List && json.isNotEmpty) {
       for (final row in json) {
-        final value = CreateApiKeyRequestScopesEnum.fromJson(row);
+        final value = ApiKeySummaryScopesEnum.fromJson(row);
         if (value != null) {
           result.add(value);
         }
@@ -225,16 +225,16 @@ class CreateApiKeyRequestScopesEnum {
   }
 }
 
-/// Transformation class that can [encode] an instance of [CreateApiKeyRequestScopesEnum] to String,
-/// and [decode] dynamic data back to [CreateApiKeyRequestScopesEnum].
-class CreateApiKeyRequestScopesEnumTypeTransformer {
-  factory CreateApiKeyRequestScopesEnumTypeTransformer() => _instance ??= const CreateApiKeyRequestScopesEnumTypeTransformer._();
+/// Transformation class that can [encode] an instance of [ApiKeySummaryScopesEnum] to String,
+/// and [decode] dynamic data back to [ApiKeySummaryScopesEnum].
+class ApiKeySummaryScopesEnumTypeTransformer {
+  factory ApiKeySummaryScopesEnumTypeTransformer() => _instance ??= const ApiKeySummaryScopesEnumTypeTransformer._();
 
-  const CreateApiKeyRequestScopesEnumTypeTransformer._();
+  const ApiKeySummaryScopesEnumTypeTransformer._();
 
-  String encode(CreateApiKeyRequestScopesEnum data) => data.value;
+  String encode(ApiKeySummaryScopesEnum data) => data.value;
 
-  /// Decodes a [dynamic value][data] to a CreateApiKeyRequestScopesEnum.
+  /// Decodes a [dynamic value][data] to a ApiKeySummaryScopesEnum.
   ///
   /// If [allowNull] is true and the [dynamic value][data] cannot be decoded successfully,
   /// then null is returned. However, if [allowNull] is false and the [dynamic value][data]
@@ -242,14 +242,14 @@ class CreateApiKeyRequestScopesEnumTypeTransformer {
   ///
   /// The [allowNull] is very handy when an API changes and a new enum value is added or removed,
   /// and users are still using an old app with the old code.
-  CreateApiKeyRequestScopesEnum? decode(dynamic data, {bool allowNull = true}) {
+  ApiKeySummaryScopesEnum? decode(dynamic data, {bool allowNull = true}) {
     if (data != null) {
       switch (data) {
-        case r'tts': return CreateApiKeyRequestScopesEnum.tts;
-        case r'stt': return CreateApiKeyRequestScopesEnum.stt;
-        case r'calls': return CreateApiKeyRequestScopesEnum.calls;
-        case r'agents': return CreateApiKeyRequestScopesEnum.agents;
-        case r'ingest': return CreateApiKeyRequestScopesEnum.ingest;
+        case r'tts': return ApiKeySummaryScopesEnum.tts;
+        case r'stt': return ApiKeySummaryScopesEnum.stt;
+        case r'calls': return ApiKeySummaryScopesEnum.calls;
+        case r'agents': return ApiKeySummaryScopesEnum.agents;
+        case r'ingest': return ApiKeySummaryScopesEnum.ingest;
         default:
           if (!allowNull) {
             throw ArgumentError('Unknown enum value to decode: $data');
@@ -259,8 +259,8 @@ class CreateApiKeyRequestScopesEnumTypeTransformer {
     return null;
   }
 
-  /// Singleton [CreateApiKeyRequestScopesEnumTypeTransformer] instance.
-  static CreateApiKeyRequestScopesEnumTypeTransformer? _instance;
+  /// Singleton [ApiKeySummaryScopesEnumTypeTransformer] instance.
+  static ApiKeySummaryScopesEnumTypeTransformer? _instance;
 }
 
 

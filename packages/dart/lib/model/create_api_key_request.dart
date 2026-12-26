@@ -20,7 +20,7 @@ class CreateApiKeyRequest {
 
   String name;
 
-  List<ScopesEnum> scopes;
+  List<CreateApiKeyRequestScopesEnum> scopes;
 
   int? expiresInDays;
 

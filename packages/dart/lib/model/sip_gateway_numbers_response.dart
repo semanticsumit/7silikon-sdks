@@ -72,7 +72,12 @@ class SipGatewayNumbersResponse {
 
       return SipGatewayNumbersResponse(
         ok: mapValueOfType<bool>(json, r'ok'),
-        numbers: Map.listFromJson(json[r'numbers']),
+        numbers: json[r'numbers'] is List
+            ? (json[r'numbers'] as List)
+                .whereType<Map>()
+                .map((e) => e.cast<String, Object>())
+                .toList()
+            : const <Map<String, Object>>[],
       );
     }
     return null;
