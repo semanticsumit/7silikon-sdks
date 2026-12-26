@@ -6,7 +6,7 @@ name: 'sevensilikon_sdk'
 version: '1.0.0'
 description: 'Official auto-generated Dart & Flutter SDK for the 7Silikon AI Calling, Speech & Telephony API.'
 homepage: 'https://docs.7silikon.com/apis/'
-repository: https://github.com/7silikon/7silikon-sdks
+repository: https://github.com/semanticsumit/7silikon-sdks
 environment:
   sdk: '>=2.12.0 <4.0.0'
 dependencies:

@@ -43,7 +43,7 @@ const TARGETS = {
     generator: 'go',
     config: '/local/configs/go.json',
     outDir: 'go',
-    gitRepoId: '7silikon-go',
+    gitRepoId: '7silikon-sdks/packages/go',
   },
   swift: {
     generator: 'swift5',
@@ -112,7 +112,7 @@ function main() {
         '-o',
         `/local/packages/${t.outDir}`,
         '--git-user-id',
-        '7silikon',
+        'semanticsumit',
         '--git-repo-id',
         t.gitRepoId,
         '--global-property',

@@ -1,7 +1,7 @@
 {
   "packageName": "sevensilikon",
   "packageVersion": "1.0.0",
-  "isGoSubmodule": true,
+  "isGoSubmodule": false,
   "enumClassPrefix": true,
   "generateInterfaces": true,
   "structPrefix": true

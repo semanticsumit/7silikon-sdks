@@ -8,14 +8,14 @@ Single source-of-truth monorepo that auto-generates **strongly typed, idiomatic 
 
 | Language | Folder | Package Name | Registry (Phase 2) |
 | :--- | :--- | :--- | :--- |
-| TypeScript / JS | `packages/typescript` | `@7silikon/sdk` | npm |
-| Python | `packages/python` | `sevensilikon` | PyPI |
-| Dart / Flutter | `packages/dart` | `sevensilikon_sdk` | pub.dev |
-| Java | `packages/java` | `com.sevensilikon:sevensilikon-sdk` | Maven Central |
-| Kotlin | `packages/kotlin` | `com.sevensilikon:sevensilikon-kotlin` | Maven Central |
-| Go | `packages/go` | `github.com/7silikon/7silikon-go` | Go Modules |
-| Swift | `packages/swift` | `SevenSilikonSDK` | SwiftPM |
-| PHP | `packages/php` | `sevensilikon/sdk` | Packagist |
+| TypeScript / JS | `packages/typescript` | `@7silikon/sdk` | npm *(pending login)* |
+| Python | `packages/python` | `sevensilikon` | PyPI *(pending login)* |
+| Dart / Flutter | `packages/dart` | `sevensilikon_sdk` | pub.dev *(pending login)* |
+| Java | `packages/java` | `com.sevensilikon:sevensilikon-sdk` | JitPack / Maven Central |
+| Kotlin | `packages/kotlin` | `com.sevensilikon:sevensilikon-kotlin` | JitPack / Maven Central |
+| Go | `packages/go` | `github.com/semanticsumit/7silikon-sdks/packages/go` | Go Modules (`packages/go/v1.0.0`) |
+| Swift | `packages/swift` | `SevenSilikonSDK` | SwiftPM (`v1.0.0`) |
+| PHP | `packages/php` | `sevensilikon/sdk` | Packagist *(connect repo URL)* |
 
 ## Commands
 
@@ -81,6 +81,20 @@ with sevensilikon.ApiClient(config) as client:
         )
     )
     print(res.call_id, res.status)
+```
+
+### Go (`github.com/semanticsumit/7silikon-sdks/packages/go`)
+```bash
+go get github.com/semanticsumit/7silikon-sdks/packages/go@v1.0.0
+```
+
+### Swift / iOS (SwiftPM)
+Add repository URL `https://github.com/semanticsumit/7silikon-sdks` (`v1.0.0`) — or point directly to `packages/swift`.
+
+### Java & Kotlin (Free via JitPack / GitHub)
+```gradle
+repositories { maven { url 'https://jitpack.io' } }
+// Tag v1.0.0
 ```
 
 ## Documentation & Explorer

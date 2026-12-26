@@ -3,6 +3,6 @@
   "pubVersion": "1.0.0",
   "pubDescription": "Official auto-generated Dart & Flutter SDK for the 7Silikon AI Calling, Speech & Telephony API.",
   "pubHomepage": "https://docs.7silikon.com/apis/",
-  "pubRepository": "https://github.com/7silikon/7silikon-sdks",
+  "pubRepository": "https://github.com/semanticsumit/7silikon-sdks",
   "useEnumExtension": true
 }

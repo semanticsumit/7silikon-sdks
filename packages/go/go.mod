@@ -1,4 +1,4 @@
-module github.com/7silikon/7silikon-go/sevensilikon
+module github.com/semanticsumit/7silikon-sdks/packages/go
 
 go 1.18
 
