@@ -10,6 +10,9 @@ jobs:
   publish-npm:
     if: ${{ vars.ENABLE_NPM_PUBLISH == 'true' }}
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
     defaults:
       run:
         working-directory: packages/typescript
@@ -20,13 +23,18 @@ jobs:
           node-version: 22
           registry-url: 'https://registry.npmjs.org'
       - run: npm install --no-audit --no-fund && npm run build
-      - run: npm publish --access public
+      - name: Publish to npm (Trusted Publishing OIDC or NPM_TOKEN)
+        run: npm publish --access public --provenance
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
   publish-pypi:
     if: ${{ vars.ENABLE_PYPI_PUBLISH == 'true' }}
     runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+      contents: read
     defaults:
       run:
         working-directory: packages/python
@@ -35,12 +43,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install build twine
+      - run: python -m pip install --upgrade pip build
       - run: python -m build
-      - run: twine upload dist/*
-        env:
-          TWINE_USERNAME: __token__
-          TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
+      - name: Publish to PyPI via Trusted Publishing (OIDC — zero API token)
+        uses: pypa/gh-action-pypi-publish@release/v1
 
   publish-pub-dev:
     if: ${{ vars.ENABLE_PUB_PUBLISH == 'true' }}
