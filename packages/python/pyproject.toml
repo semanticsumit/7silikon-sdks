@@ -3,9 +3,9 @@ name = "sevensilikon"
 version = "1.0.0"
 description = "7Silikon AI Calling, Speech & Telephony API"
 authors = ["7Silikon API Support <support@7silikon.com>"]
-license = "NoLicense"
+license = "MIT"
 readme = "README.md"
-repository = "https://github.com/7silikon/7silikon-python"
+repository = "https://github.com/semanticsumit/7silikon-sdks"
 keywords = ["OpenAPI", "OpenAPI-Generator", "7Silikon AI Calling, Speech & Telephony API"]
 include = ["sevensilikon/py.typed"]
 

@@ -1,11 +1,13 @@
 {
   "name": "@7silikon/sdk",
   "version": "1.0.0",
-  "description": "OpenAPI client for @7silikon/sdk",
-  "author": "OpenAPI-Generator",
+  "description": "Official auto-generated TypeScript/JavaScript SDK for the 7Silikon AI Calling, Speech & Telephony API.",
+  "author": "7Silikon <support@7silikon.com>",
+  "homepage": "https://docs.7silikon.com/apis/",
   "repository": {
     "type": "git",
-    "url": "https://github.com/7silikon/7silikon-ts.git"
+    "url": "https://github.com/semanticsumit/7silikon-sdks.git",
+    "directory": "packages/typescript"
   },
   "license": "MIT",
   "main": "./dist/index.js",

@@ -34,17 +34,21 @@ REQUIRES = [
 setup(
     name=NAME,
     version=VERSION,
-    description="7Silikon AI Calling, Speech &amp; Telephony API",
+    description="Official auto-generated Python SDK for the 7Silikon AI Calling, Speech & Telephony API.",
     author="7Silikon API Support",
     author_email="support@7silikon.com",
+    license="MIT",
     url="https://docs.7silikon.com/apis/",
-    keywords=["OpenAPI", "OpenAPI-Generator", "7Silikon AI Calling, Speech & Telephony API"],
+    keywords=["7silikon", "tts", "stt", "voice-ai", "telephony", "webrtc", "sdk"],
     install_requires=REQUIRES,
     packages=find_packages(exclude=["test", "tests"]),
     include_package_data=True,
     long_description_content_type='text/markdown',
-    long_description="""\
-    Official REST &amp; streaming API for 7Silikon **Kuhu TTS**, **Swarna STT**, **+91 Autonomous AI Voice Agents**, **Developer API Keys**, and **SIP Gateway**.  **Quick Start Auth Flow:** 1. Call &#x60;POST /v1/auth/register&#x60; or &#x60;POST /v1/auth/login&#x60; to receive a short-lived &#x60;accessToken&#x60; (1h JWT) and &#x60;refreshToken&#x60; (7d). 2. Click **Authorize** above and paste the &#x60;accessToken&#x60; (or a persistent &#x60;7s_live_...&#x60; API Key from &#x60;POST /v1/auth/api-keys&#x60;). 3. Execute any TTS, STT, Agents, or Outbound Voice Call endpoint directly.
-    """,  # noqa: E501
+    long_description="""Official Python SDK for the **7Silikon AI Calling, Speech & Telephony API** — Kuhu TTS, Swarna STT, +91 Autonomous AI Voice Agents, Standalone WebRTC SDK, and Developer API Keys.
+
+- **Docs:** https://docs.7silikon.com/apis/
+- **Interactive Swagger UI:** https://api.7silikon.com/
+- **Source:** https://github.com/semanticsumit/7silikon-sdks
+""",
     package_data={"sevensilikon": ["py.typed"]},
 )
