@@ -1,0 +1,21 @@
+{
+  "name": "7silikon-sdks",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Auto-generated type-safe multi-language SDK monorepo for the 7Silikon API",
+  "type": "module",
+  "scripts": {
+    "sync": "node scripts/sync-spec.mjs",
+    "generate": "node scripts/generate.mjs all",
+    "generate:typescript": "node scripts/generate.mjs typescript",
+    "generate:python": "node scripts/generate.mjs python",
+    "generate:dart": "node scripts/generate.mjs dart",
+    "generate:java": "node scripts/generate.mjs java",
+    "generate:kotlin": "node scripts/generate.mjs kotlin",
+    "generate:go": "node scripts/generate.mjs go",
+    "generate:swift": "node scripts/generate.mjs swift",
+    "generate:php": "node scripts/generate.mjs php",
+    "verify": "node scripts/verify-sdks.mjs",
+    "rebuild": "npm run sync && npm run generate && npm run verify"
+  }
+}

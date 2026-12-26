@@ -1,0 +1,11 @@
+{
+  "groupId": "com.sevensilikon",
+  "artifactId": "sevensilikon-kotlin",
+  "artifactVersion": "1.0.0",
+  "packageName": "com.sevensilikon",
+  "library": "jvm-okhttp4",
+  "dateLibrary": "java8",
+  "enumPropertyNaming": "UPPERCASE",
+  "serializationLibrary": "moshi",
+  "explicitApi": false
+}

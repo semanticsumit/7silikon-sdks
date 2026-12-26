@@ -1,0 +1,9 @@
+{
+  "projectName": "SevenSilikonSDK",
+  "podVersion": "1.0.0",
+  "podHomepage": "https://docs.7silikon.com/apis/",
+  "podSummary": "Official auto-generated Swift SDK for the 7Silikon AI Calling, Speech & Telephony API.",
+  "podAuthors": "7Silikon",
+  "responseAs": "AsyncAwait",
+  "swiftUseApiNamespace": false
+}

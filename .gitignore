@@ -1,0 +1,17 @@
+node_modules/
+.DS_Store
+*.log
+.env
+.env.*
+packages/typescript/node_modules/
+packages/typescript/dist/
+packages/python/.venv/
+packages/python/**/__pycache__/
+packages/python/*.egg-info/
+packages/python/dist/
+packages/dart/.dart_tool/
+packages/java/target/
+packages/kotlin/.gradle/
+packages/kotlin/build/
+packages/swift/.build/
+packages/php/vendor/

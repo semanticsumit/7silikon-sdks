@@ -1,0 +1,1959 @@
+openapi: 3.0.3
+info:
+  contact:
+    email: support@7silikon.com
+    name: 7Silikon API Support
+    url: https://docs.7silikon.com/apis/
+  description: |-
+    Official REST & streaming API for 7Silikon **Kuhu TTS**, **Swarna STT**, **+91 Autonomous AI Voice Agents**, **Developer API Keys**, and **SIP Gateway**.
+
+    **Quick Start Auth Flow:**
+    1. Call `POST /v1/auth/register` or `POST /v1/auth/login` to receive a short-lived `accessToken` (1h JWT) and `refreshToken` (7d).
+    2. Click **Authorize** above and paste the `accessToken` (or a persistent `7s_live_...` API Key from `POST /v1/auth/api-keys`).
+    3. Execute any TTS, STT, Agents, or Outbound Voice Call endpoint directly.
+  title: "7Silikon AI Calling, Speech & Telephony API"
+  version: 1.0.0
+servers:
+- description: Production API Gateway
+  url: https://api.7silikon.com
+- description: Dashboard Alias
+  url: https://aicall.7silikon.com/api
+tags:
+- description: "Register, Login, Token Refresh, and Authenticated Profile"
+  name: Auth
+- description: Manage persistent SHA-256 hashed `7s_live_...` Developer API Keys
+  name: API Keys
+- description: Low-latency Indian Text-to-Speech synthesis and voices
+  name: TTS (Kuhu)
+- description: Indian Speech-to-Text transcription and WebSocket stream setup
+  name: STT (Swarna)
+- description: "Autonomous +91 outbound calls, call status, transcripts, and recordings"
+  name: Voice Calls
+- description: List workspace AI voice agents & start standalone WebRTC sessions (no
+    number required)
+  name: Agents
+- description: 7 Silikon managed SIP gateway config & DID inventory
+  name: SIP Gateway
+paths:
+  /v1/auth/register:
+    post:
+      operationId: register
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthTokenResponse'
+          description: Account created and Bearer tokens issued
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Invalid input or weak password
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Email already registered
+      security: []
+      summary: Register a developer workspace & issue Bearer tokens
+      tags:
+      - Auth
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /v1/auth/login:
+    post:
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthTokenResponse'
+          description: Authenticated — returns accessToken & refreshToken
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Invalid email or password
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Account inactive or blocked
+      security: []
+      summary: Login with email/password to obtain Bearer JWT tokens
+      tags:
+      - Auth
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /v1/auth/refresh:
+    post:
+      operationId: refreshToken
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshTokenRequest'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthTokenResponse'
+          description: Fresh tokens issued
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Invalid or expired refresh token
+      security: []
+      summary: Exchange a refreshToken for a fresh Bearer accessToken
+      tags:
+      - Auth
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /v1/auth/me:
+    get:
+      operationId: getMe
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeResponse'
+          description: Authenticated account summary
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Missing or invalid Bearer token
+      security:
+      - BearerAuth: []
+      summary: "Get authenticated profile, scopes & wallet balance"
+      tags:
+      - Auth
+      x-accepts:
+      - application/json
+  /v1/auth/api-keys:
+    delete:
+      operationId: revokeApiKey
+      parameters:
+      - description: API key ID (`dkey_...`)
+        explode: true
+        in: query
+        name: id
+        required: true
+        schema:
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RevokeApiKeyResponse'
+          description: Key revoked
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Key not found
+      security:
+      - BearerAuth: []
+      summary: Revoke a Developer API key immediately
+      tags:
+      - API Keys
+      x-accepts:
+      - application/json
+    get:
+      operationId: listApiKeys
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiKeysListResponse'
+          description: Array of key summaries
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+      security:
+      - BearerAuth: []
+      summary: List workspace Developer API keys (hashes & secrets hidden)
+      tags:
+      - API Keys
+      x-accepts:
+      - application/json
+    post:
+      operationId: createApiKey
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateApiKeyRequest'
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateApiKeyResponse'
+          description: API key created — raw key returned ONCE
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Owner/Admin role required
+      security:
+      - BearerAuth: []
+      summary: Create a persistent revocable 7s_live_... API key (shown once)
+      tags:
+      - API Keys
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /v1/tts/voices:
+    get:
+      operationId: listTtsVoices
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TtsVoicesResponse'
+          description: Available voice catalog
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Missing "tts" scope
+      security:
+      - BearerAuth: []
+      summary: List ready built-in & workspace-cloned Kuhu TTS voices
+      tags:
+      - TTS (Kuhu)
+      x-accepts:
+      - application/json
+  /v1/tts/stream:
+    post:
+      operationId: streamTts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TtsStreamRequest'
+        required: true
+      responses:
+        "200":
+          content:
+            audio/wav:
+              schema:
+                format: binary
+                type: string
+            audio/pcm:
+              schema:
+                format: binary
+                type: string
+            audio/ogg:
+              schema:
+                format: binary
+                type: string
+          description: Audio stream bytes (WAV / PCM / Opus)
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Invalid text or format
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Missing "tts" scope
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: TTS upstream not configured
+      security:
+      - BearerAuth: []
+      summary: Synthesize streaming speech (Kuhu TTS) across 14 Indian languages
+      tags:
+      - TTS (Kuhu)
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+      - audio/ogg
+      - audio/pcm
+      - audio/wav
+  /v1/stt/transcribe:
+    post:
+      operationId: transcribeAudio
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/transcribeAudio_request'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SttTranscribeResponse'
+          description: Transcription JSON payload
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Missing or invalid audio
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Missing "stt" scope
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: STT upstream not configured
+      security:
+      - BearerAuth: []
+      summary: Transcribe audio file (Swarna STT) via multipart upload or raw bytes
+      tags:
+      - STT (Swarna)
+      x-content-type: multipart/form-data
+      x-accepts:
+      - application/json
+  /v1/stt/stream:
+    get:
+      operationId: getSttStreamUrl
+      parameters:
+      - explode: true
+        in: query
+        name: lang
+        required: false
+        schema:
+          default: auto
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: sample_rate
+        required: false
+        schema:
+          default: "8000"
+          enum:
+          - "8000"
+          - "16000"
+          type: string
+        style: form
+      - explode: true
+        in: query
+        name: speaker_lock
+        required: false
+        schema:
+          default: "true"
+          enum:
+          - "true"
+          - "false"
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SttStreamResponse'
+          description: Returns wss:// streaming URL and audio encoding settings
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: STT WebSocket upstream not configured
+      security:
+      - BearerAuth: []
+      summary: Get authenticated Swarna STT WebSocket streaming URL
+      tags:
+      - STT (Swarna)
+      x-accepts:
+      - application/json
+  /v1/agents:
+    get:
+      operationId: listAgents
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentsListResponse'
+          description: List of agents with IDs for outbound calling and WebRTC SDK
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+      security:
+      - BearerAuth: []
+      summary: List active AI voice agents in the authenticated workspace
+      tags:
+      - Agents
+      x-accepts:
+      - application/json
+  /v1/agents/{id}/webrtc/session:
+    post:
+      operationId: createWebRtcSession
+      parameters:
+      - description: AI Agent ID
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebRtcSessionRequest'
+        required: false
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebRtcSessionResponse'
+          description: "Returns short-lived LiveKit token, serverUrl, roomName & iceServers"
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        "402":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Insufficient wallet balance
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Developer module required
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Agent not found
+      security:
+      - BearerAuth: []
+      summary: Create authenticated WebRTC voice session (Mode B — no phone number
+        needed)
+      tags:
+      - Agents
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /v1/agents/{id}/webrtc/public-session:
+    post:
+      operationId: createPublicWebRtcSession
+      parameters:
+      - description: AI Agent ID
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublicWebRtcSessionRequest'
+        required: false
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebRtcSessionResponse'
+          description: "Returns LiveKit token, serverUrl, roomName & widget appearance\
+            \ config"
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Missing or invalid 7s_pub_ embed key
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Origin not allowed or embed paused
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Rate limited
+      security:
+      - EmbedKeyAuth: []
+      summary: Create domain-locked browser WebRTC session (Mode A — 7s_pub_ Embed
+        Key)
+      tags:
+      - Agents
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /v1/agents/{id}/webrtc/sessions:
+    get:
+      operationId: listWebRtcSessions
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+        style: simple
+      - explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 25
+          maximum: 100
+          minimum: 1
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebRtcSessionsListResponse'
+          description: List of WebRTC sessions with external userId & summaries
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+      security:
+      - BearerAuth: []
+      summary: List WebRTC SDK session history for an agent
+      tags:
+      - Agents
+      x-accepts:
+      - application/json
+  /v1/calls/outbound:
+    post:
+      operationId: createOutboundCall
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OutboundCallRequest'
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutboundCallResponse'
+          description: Call initiated (ringing)
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Invalid phone or missing active caller DID
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Missing "calls" scope
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Agent not found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Number is on workspace DND / suppression list
+      security:
+      - BearerAuth: []
+      summary: Trigger an autonomous +91 outbound AI voice call
+      tags:
+      - Voice Calls
+      x-content-type: application/json
+      x-accepts:
+      - application/json
+  /v1/calls:
+    get:
+      operationId: listCalls
+      parameters:
+      - explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 25
+          maximum: 100
+          minimum: 1
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallsListResponse'
+          description: Recent calls list
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+      security:
+      - BearerAuth: []
+      summary: List recent workspace calls
+      tags:
+      - Voice Calls
+      x-accepts:
+      - application/json
+  /v1/calls/{id}:
+    get:
+      operationId: getCall
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallDetailResponse'
+          description: Full call record
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Call not found
+      security:
+      - BearerAuth: []
+      summary: "Fetch call details, transcript, sentiment & recording URL"
+      tags:
+      - Voice Calls
+      x-accepts:
+      - application/json
+  /v1/sip-gateway/config:
+    get:
+      operationId: getSipGatewayConfig
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SipGatewayConfigResponse'
+          description: Gateway config
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Invalid SIP credentials
+      security:
+      - SipAccountId: []
+        SipApiKey: []
+      summary: Fetch 7 Silikon managed SIP gateway configuration (masked key)
+      tags:
+      - SIP Gateway
+      x-accepts:
+      - application/json
+  /v1/sip-gateway/numbers:
+    get:
+      operationId: listSipGatewayNumbers
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SipGatewayNumbersResponse'
+          description: DID inventory
+        "401":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Invalid SIP credentials
+      security:
+      - SipAccountId: []
+        SipApiKey: []
+      summary: List DID phone numbers on authenticated SIP gateway
+      tags:
+      - SIP Gateway
+      x-accepts:
+      - application/json
+components:
+  schemas:
+    ErrorDetail:
+      example:
+        code: UNAUTHORIZED
+        message: "Missing Authorization: Bearer <token> header."
+      properties:
+        code:
+          example: UNAUTHORIZED
+          type: string
+        message:
+          example: "Missing Authorization: Bearer <token> header."
+          type: string
+      required:
+      - code
+      - message
+      type: object
+    ErrorResponse:
+      example:
+        error:
+          code: UNAUTHORIZED
+          message: "Missing Authorization: Bearer <token> header."
+      properties:
+        error:
+          $ref: '#/components/schemas/ErrorDetail'
+      required:
+      - error
+      type: object
+    AuthUserSummary:
+      example:
+        role: role
+        tenantName: tenantName
+        tenantId: tenantId
+        name: name
+        userId: userId
+        email: email
+      properties:
+        userId:
+          type: string
+        tenantId:
+          type: string
+        email:
+          format: email
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+        tenantName:
+          type: string
+      type: object
+    AuthTokenResponse:
+      example:
+        expiresIn: 3600
+        scopes:
+        - tts
+        - stt
+        - calls
+        - agents
+        - ingest
+        ok: true
+        accessToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        tokenType: Bearer
+        user:
+          role: role
+          tenantName: tenantName
+          tenantId: tenantId
+          name: name
+          userId: userId
+          email: email
+        refreshToken: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+      properties:
+        ok:
+          example: true
+          type: boolean
+        accessToken:
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+          type: string
+        refreshToken:
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+          type: string
+        tokenType:
+          example: Bearer
+          type: string
+        expiresIn:
+          example: 3600
+          type: integer
+        scopes:
+          example:
+          - tts
+          - stt
+          - calls
+          - agents
+          - ingest
+          items:
+            type: string
+          type: array
+        user:
+          $ref: '#/components/schemas/AuthUserSummary'
+      required:
+      - accessToken
+      - expiresIn
+      - ok
+      - refreshToken
+      - scopes
+      - tokenType
+      type: object
+    RegisterRequest:
+      example:
+        password: StrongPass@123
+        companyName: Acme Voice Pvt Ltd
+        name: Anika Sharma
+        email: dev@yourcompany.com
+      properties:
+        name:
+          example: Anika Sharma
+          type: string
+        email:
+          example: dev@yourcompany.com
+          format: email
+          type: string
+        password:
+          example: StrongPass@123
+          minLength: 8
+          type: string
+        companyName:
+          example: Acme Voice Pvt Ltd
+          type: string
+      required:
+      - email
+      - name
+      - password
+      type: object
+    LoginRequest:
+      example:
+        password: StrongPass@123
+        email: dev@yourcompany.com
+      properties:
+        email:
+          example: dev@yourcompany.com
+          format: email
+          type: string
+        password:
+          example: StrongPass@123
+          type: string
+      required:
+      - email
+      - password
+      type: object
+    RefreshTokenRequest:
+      example:
+        refreshToken: refreshToken
+      properties:
+        refreshToken:
+          type: string
+      required:
+      - refreshToken
+      type: object
+    MeUser:
+      example:
+        role: role
+        tenantId: tenantId
+        name: name
+        scopes:
+        - scopes
+        - scopes
+        authType: jwt
+        userId: userId
+        email: email
+      properties:
+        userId:
+          type: string
+        tenantId:
+          type: string
+        email:
+          format: email
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+        authType:
+          enum:
+          - jwt
+          - api_key
+          type: string
+        scopes:
+          items:
+            type: string
+          type: array
+      required:
+      - authType
+      - email
+      - name
+      - role
+      - scopes
+      - tenantId
+      - userId
+      type: object
+    WalletSummary:
+      example:
+        currency: INR
+        balanceInr: 480.5
+      properties:
+        balanceInr:
+          example: 480.5
+          format: double
+          type: number
+        currency:
+          example: INR
+          type: string
+      required:
+      - balanceInr
+      - currency
+      type: object
+    MeResponse:
+      example:
+        wallet:
+          currency: INR
+          balanceInr: 480.5
+        ok: true
+        user:
+          role: role
+          tenantId: tenantId
+          name: name
+          scopes:
+          - scopes
+          - scopes
+          authType: jwt
+          userId: userId
+          email: email
+      properties:
+        ok:
+          example: true
+          type: boolean
+        user:
+          $ref: '#/components/schemas/MeUser'
+        wallet:
+          $ref: '#/components/schemas/WalletSummary'
+      required:
+      - ok
+      - user
+      type: object
+    ApiKeySummary:
+      example:
+        createdAt: 2000-01-23T04:56:07.000+00:00
+        lastUsedAt: 2000-01-23T04:56:07.000+00:00
+        prefix: 7s_live_ab12
+        name: Production Backend Key
+        id: dkey_abc123
+        scopes:
+        - tts
+        - tts
+        revokedAt: 2000-01-23T04:56:07.000+00:00
+        expiresAt: 2000-01-23T04:56:07.000+00:00
+      properties:
+        id:
+          example: dkey_abc123
+          type: string
+        name:
+          example: Production Backend Key
+          type: string
+        prefix:
+          example: 7s_live_ab12
+          type: string
+        scopes:
+          items:
+            enum:
+            - tts
+            - stt
+            - calls
+            - agents
+            - ingest
+            type: string
+          type: array
+        expiresAt:
+          format: date-time
+          nullable: true
+          type: string
+        lastUsedAt:
+          format: date-time
+          nullable: true
+          type: string
+        revokedAt:
+          format: date-time
+          nullable: true
+          type: string
+        createdAt:
+          format: date-time
+          type: string
+      required:
+      - id
+      - name
+      - prefix
+      - scopes
+      type: object
+    ApiKeysListResponse:
+      example:
+        keys:
+        - createdAt: 2000-01-23T04:56:07.000+00:00
+          lastUsedAt: 2000-01-23T04:56:07.000+00:00
+          prefix: 7s_live_ab12
+          name: Production Backend Key
+          id: dkey_abc123
+          scopes:
+          - tts
+          - tts
+          revokedAt: 2000-01-23T04:56:07.000+00:00
+          expiresAt: 2000-01-23T04:56:07.000+00:00
+        - createdAt: 2000-01-23T04:56:07.000+00:00
+          lastUsedAt: 2000-01-23T04:56:07.000+00:00
+          prefix: 7s_live_ab12
+          name: Production Backend Key
+          id: dkey_abc123
+          scopes:
+          - tts
+          - tts
+          revokedAt: 2000-01-23T04:56:07.000+00:00
+          expiresAt: 2000-01-23T04:56:07.000+00:00
+        ok: true
+      properties:
+        ok:
+          example: true
+          type: boolean
+        keys:
+          items:
+            $ref: '#/components/schemas/ApiKeySummary'
+          type: array
+      required:
+      - keys
+      - ok
+      type: object
+    CreateApiKeyRequest:
+      example:
+        expiresInDays: 90
+        name: Production Backend Key
+        scopes:
+        - tts
+        - stt
+        - calls
+        - agents
+      properties:
+        name:
+          example: Production Backend Key
+          type: string
+        scopes:
+          example:
+          - tts
+          - stt
+          - calls
+          - agents
+          items:
+            enum:
+            - tts
+            - stt
+            - calls
+            - agents
+            - ingest
+            type: string
+          type: array
+        expiresInDays:
+          example: 90
+          nullable: true
+          type: integer
+      required:
+      - name
+      type: object
+    CreateApiKeyResponse:
+      example:
+        apiKey: 7s_live_xxxxxxxxxxxxxxxx
+        warning: warning
+        ok: true
+        key:
+          createdAt: 2000-01-23T04:56:07.000+00:00
+          lastUsedAt: 2000-01-23T04:56:07.000+00:00
+          prefix: 7s_live_ab12
+          name: Production Backend Key
+          id: dkey_abc123
+          scopes:
+          - tts
+          - tts
+          revokedAt: 2000-01-23T04:56:07.000+00:00
+          expiresAt: 2000-01-23T04:56:07.000+00:00
+      properties:
+        ok:
+          example: true
+          type: boolean
+        apiKey:
+          example: 7s_live_xxxxxxxxxxxxxxxx
+          type: string
+        warning:
+          type: string
+        key:
+          $ref: '#/components/schemas/ApiKeySummary'
+      required:
+      - apiKey
+      - key
+      - ok
+      - warning
+      type: object
+    RevokeApiKeyResponse:
+      example:
+        id: dkey_abc123
+        ok: true
+        revoked: true
+      properties:
+        ok:
+          example: true
+          type: boolean
+        revoked:
+          example: true
+          type: boolean
+        id:
+          example: dkey_abc123
+          type: string
+      required:
+      - id
+      - ok
+      - revoked
+      type: object
+    TtsVoice:
+      example:
+        previewUrl: previewUrl
+        gender: female
+        builtin: true
+        name: Kuhu Hindi Female
+        language: hi-IN
+        model: kuhu-tts
+        id: hindi_female
+      properties:
+        id:
+          example: hindi_female
+          type: string
+        name:
+          example: Kuhu Hindi Female
+          type: string
+        gender:
+          example: female
+          type: string
+        language:
+          example: hi-IN
+          type: string
+        model:
+          example: kuhu-tts
+          type: string
+        builtin:
+          example: true
+          type: boolean
+        previewUrl:
+          nullable: true
+          type: string
+      required:
+      - builtin
+      - gender
+      - id
+      - language
+      - model
+      - name
+      type: object
+    TtsVoicesResponse:
+      example:
+        voices:
+        - previewUrl: previewUrl
+          gender: female
+          builtin: true
+          name: Kuhu Hindi Female
+          language: hi-IN
+          model: kuhu-tts
+          id: hindi_female
+        - previewUrl: previewUrl
+          gender: female
+          builtin: true
+          name: Kuhu Hindi Female
+          language: hi-IN
+          model: kuhu-tts
+          id: hindi_female
+        ok: true
+      properties:
+        ok:
+          example: true
+          type: boolean
+        voices:
+          items:
+            $ref: '#/components/schemas/TtsVoice'
+          type: array
+      required:
+      - ok
+      - voices
+      type: object
+    TtsStreamRequest:
+      example:
+        voice: hindi_female
+        format: wav
+        language: hi
+        text: नमस्ते! आपका ऑर्डर आज शाम 5 बजे तक डिलीवर हो जाएगा।
+      properties:
+        text:
+          example: नमस्ते! आपका ऑर्डर आज शाम 5 बजे तक डिलीवर हो जाएगा।
+          maxLength: 2000
+          type: string
+        language:
+          example: hi
+          type: string
+        voice:
+          example: hindi_female
+          type: string
+        format:
+          default: wav
+          enum:
+          - pcm_24000
+          - pcm_16000
+          - pcm_8000
+          - wav
+          - opus
+          type: string
+      required:
+      - text
+      type: object
+    SttTranscribeResponse:
+      example:
+        result:
+          text: मेरा ऑर्डर कहाँ है?
+        model: swarna-stt
+        language: auto
+        ok: true
+      properties:
+        ok:
+          example: true
+          type: boolean
+        model:
+          example: swarna-stt
+          type: string
+        language:
+          example: auto
+          type: string
+        result:
+          additionalProperties: true
+          example:
+            text: मेरा ऑर्डर कहाँ है?
+          type: object
+      required:
+      - language
+      - model
+      - ok
+      - result
+      type: object
+    SttStreamResponse:
+      example:
+        wsUrl: wss://stt.7silikon.com/stream?lang=auto&sample_rate=8000&speaker_lock=true
+        protocol: wss
+        recommendedChunkMs: 20
+        ok: true
+        encoding: linear16
+      properties:
+        ok:
+          example: true
+          type: boolean
+        wsUrl:
+          example: wss://stt.7silikon.com/stream?lang=auto&sample_rate=8000&speaker_lock=true
+          type: string
+        protocol:
+          example: wss
+          type: string
+        recommendedChunkMs:
+          example: 20
+          type: integer
+        encoding:
+          example: linear16
+          type: string
+      required:
+      - encoding
+      - ok
+      - protocol
+      - recommendedChunkMs
+      - wsUrl
+      type: object
+    AgentSummary:
+      example:
+        role: role
+        name: Loan Recovery Assistant
+        language: hi-IN
+        id: agent_loan_recovery_out
+        direction: both
+        status: active
+      properties:
+        id:
+          example: agent_loan_recovery_out
+          type: string
+        name:
+          example: Loan Recovery Assistant
+          type: string
+        role:
+          nullable: true
+          type: string
+        language:
+          example: hi-IN
+          type: string
+        direction:
+          example: both
+          type: string
+        status:
+          example: active
+          type: string
+      required:
+      - direction
+      - id
+      - language
+      - name
+      - status
+      type: object
+    AgentsListResponse:
+      example:
+        ok: true
+        agents:
+        - role: role
+          name: Loan Recovery Assistant
+          language: hi-IN
+          id: agent_loan_recovery_out
+          direction: both
+          status: active
+        - role: role
+          name: Loan Recovery Assistant
+          language: hi-IN
+          id: agent_loan_recovery_out
+          direction: both
+          status: active
+      properties:
+        ok:
+          example: true
+          type: boolean
+        agents:
+          items:
+            $ref: '#/components/schemas/AgentSummary'
+          type: array
+      required:
+      - agents
+      - ok
+      type: object
+    IceServer:
+      example:
+        urls:
+        - urls
+        - urls
+        credential: credential
+        username: username
+      properties:
+        urls:
+          items:
+            type: string
+          type: array
+        username:
+          type: string
+        credential:
+          type: string
+      required:
+      - urls
+      type: object
+    WebRtcSessionRequest:
+      example:
+        customVars:
+          key: ""
+        maxSessionSeconds: 300
+        language: hi-IN
+        userName: Rahul Sharma
+        userId: user_42
+      properties:
+        userId:
+          example: user_42
+          type: string
+        userName:
+          example: Rahul Sharma
+          type: string
+        language:
+          example: hi-IN
+          type: string
+        maxSessionSeconds:
+          example: 300
+          maximum: 3600
+          minimum: 30
+          type: integer
+        customVars:
+          additionalProperties: true
+          type: object
+      type: object
+    PublicWebRtcSessionRequest:
+      example:
+        customVars:
+          key: ""
+        language: hi-IN
+        userName: Website Visitor
+        userId: visitor_123
+      properties:
+        userId:
+          example: visitor_123
+          type: string
+        userName:
+          example: Website Visitor
+          type: string
+        language:
+          example: hi-IN
+          type: string
+        customVars:
+          additionalProperties: true
+          type: object
+      type: object
+    WebRtcSessionResponse:
+      example:
+        maxSessionSeconds: 300
+        serverUrl: wss://livekit.example.com
+        sessionId: webrtc-agent_abc-1234567890ab
+        ok: true
+        iceServers:
+        - urls:
+          - urls
+          - urls
+          credential: credential
+          username: username
+        - urls:
+          - urls
+          - urls
+          credential: credential
+          username: username
+        expiresInSeconds: 300
+        roomName: webrtc-agent_abc-1234567890ab
+        widgetConfig:
+          key: ""
+        token: token
+      properties:
+        ok:
+          example: true
+          type: boolean
+        sessionId:
+          example: webrtc-agent_abc-1234567890ab
+          type: string
+        roomName:
+          example: webrtc-agent_abc-1234567890ab
+          type: string
+        token:
+          type: string
+        serverUrl:
+          example: wss://livekit.example.com
+          type: string
+        expiresInSeconds:
+          example: 300
+          type: integer
+        maxSessionSeconds:
+          example: 300
+          type: integer
+        iceServers:
+          items:
+            $ref: '#/components/schemas/IceServer'
+          type: array
+        widgetConfig:
+          additionalProperties: true
+          type: object
+      required:
+      - expiresInSeconds
+      - maxSessionSeconds
+      - ok
+      - roomName
+      - serverUrl
+      - sessionId
+      - token
+      type: object
+    WebRtcSessionSummary:
+      example:
+        summary: summary
+        sentiment: sentiment
+        durationSeconds: 94
+        endedAt: 2000-01-23T04:56:07.000+00:00
+        startedAt: 2000-01-23T04:56:07.000+00:00
+        sessionId: sessionId
+        userName: userName
+        userId: userId
+        roomName: roomName
+        status: completed
+      properties:
+        sessionId:
+          type: string
+        roomName:
+          type: string
+        userId:
+          type: string
+        userName:
+          nullable: true
+          type: string
+        status:
+          example: completed
+          type: string
+        durationSeconds:
+          example: 94
+          type: integer
+        summary:
+          nullable: true
+          type: string
+        sentiment:
+          nullable: true
+          type: string
+        startedAt:
+          format: date-time
+          nullable: true
+          type: string
+        endedAt:
+          format: date-time
+          nullable: true
+          type: string
+      required:
+      - durationSeconds
+      - roomName
+      - sessionId
+      - status
+      - userId
+      type: object
+    WebRtcSessionsListResponse:
+      example:
+        agentId: agentId
+        sessions:
+        - summary: summary
+          sentiment: sentiment
+          durationSeconds: 94
+          endedAt: 2000-01-23T04:56:07.000+00:00
+          startedAt: 2000-01-23T04:56:07.000+00:00
+          sessionId: sessionId
+          userName: userName
+          userId: userId
+          roomName: roomName
+          status: completed
+        - summary: summary
+          sentiment: sentiment
+          durationSeconds: 94
+          endedAt: 2000-01-23T04:56:07.000+00:00
+          startedAt: 2000-01-23T04:56:07.000+00:00
+          sessionId: sessionId
+          userName: userName
+          userId: userId
+          roomName: roomName
+          status: completed
+        ok: true
+      properties:
+        ok:
+          example: true
+          type: boolean
+        agentId:
+          type: string
+        sessions:
+          items:
+            $ref: '#/components/schemas/WebRtcSessionSummary'
+          type: array
+      required:
+      - agentId
+      - ok
+      - sessions
+      type: object
+    OutboundCallRequest:
+      example:
+        agentId: agent_loan_recovery_out
+        preferredLanguage: hi-IN
+        customVars:
+          key: ""
+        fromDid: "+919228140208"
+        to: "+919876543210"
+        customerName: Rahul Sharma
+      properties:
+        to:
+          example: "+919876543210"
+          type: string
+        fromDid:
+          example: "+919228140208"
+          type: string
+        agentId:
+          example: agent_loan_recovery_out
+          type: string
+        customerName:
+          example: Rahul Sharma
+          type: string
+        preferredLanguage:
+          example: hi-IN
+          type: string
+        customVars:
+          additionalProperties: true
+          type: object
+      required:
+      - agentId
+      - to
+      type: object
+    OutboundCallResponse:
+      example:
+        callId: outbound-api-abc123
+        agentId: agent_loan_recovery_out
+        fromDid: "+919228140208"
+        to: "+919876543210"
+        ok: true
+        roomName: outbound-api-abc123
+        status: ringing
+      properties:
+        ok:
+          example: true
+          type: boolean
+        callId:
+          example: outbound-api-abc123
+          type: string
+        roomName:
+          example: outbound-api-abc123
+          type: string
+        fromDid:
+          example: "+919228140208"
+          type: string
+        to:
+          example: "+919876543210"
+          type: string
+        agentId:
+          example: agent_loan_recovery_out
+          type: string
+        status:
+          example: ringing
+          type: string
+      required:
+      - agentId
+      - callId
+      - fromDid
+      - ok
+      - roomName
+      - status
+      - to
+      type: object
+    CallSummary:
+      example:
+        callId: callId
+        sentiment: sentiment
+        agentId: agentId
+        durationSeconds: 0
+        fromDid: fromDid
+        agentName: agentName
+        startedAt: 2000-01-23T04:56:07.000+00:00
+        roomName: roomName
+        customerName: customerName
+        endedAt: 2000-01-23T04:56:07.000+00:00
+        to: to
+        direction: inbound
+        status: status
+      properties:
+        callId:
+          type: string
+        roomName:
+          type: string
+        direction:
+          enum:
+          - inbound
+          - outbound
+          type: string
+        fromDid:
+          nullable: true
+          type: string
+        to:
+          nullable: true
+          type: string
+        customerName:
+          nullable: true
+          type: string
+        agentId:
+          nullable: true
+          type: string
+        agentName:
+          nullable: true
+          type: string
+        status:
+          type: string
+        durationSeconds:
+          type: integer
+        sentiment:
+          nullable: true
+          type: string
+        startedAt:
+          format: date-time
+          nullable: true
+          type: string
+        endedAt:
+          format: date-time
+          nullable: true
+          type: string
+      required:
+      - callId
+      - direction
+      - durationSeconds
+      - roomName
+      - status
+      type: object
+    CallsListResponse:
+      example:
+        calls:
+        - callId: callId
+          sentiment: sentiment
+          agentId: agentId
+          durationSeconds: 0
+          fromDid: fromDid
+          agentName: agentName
+          startedAt: 2000-01-23T04:56:07.000+00:00
+          roomName: roomName
+          customerName: customerName
+          endedAt: 2000-01-23T04:56:07.000+00:00
+          to: to
+          direction: inbound
+          status: status
+        - callId: callId
+          sentiment: sentiment
+          agentId: agentId
+          durationSeconds: 0
+          fromDid: fromDid
+          agentName: agentName
+          startedAt: 2000-01-23T04:56:07.000+00:00
+          roomName: roomName
+          customerName: customerName
+          endedAt: 2000-01-23T04:56:07.000+00:00
+          to: to
+          direction: inbound
+          status: status
+        ok: true
+      properties:
+        ok:
+          example: true
+          type: boolean
+        calls:
+          items:
+            $ref: '#/components/schemas/CallSummary'
+          type: array
+      required:
+      - calls
+      - ok
+      type: object
+    CallDetail:
+      allOf:
+      - $ref: '#/components/schemas/CallSummary'
+      - properties:
+          transcript:
+            additionalProperties: true
+            nullable: true
+            type: object
+          recordingUrl:
+            nullable: true
+            type: string
+          extractedVariables:
+            additionalProperties: true
+            nullable: true
+            type: object
+        type: object
+      example:
+        callId: callId
+        sentiment: sentiment
+        agentId: agentId
+        durationSeconds: 0
+        fromDid: fromDid
+        agentName: agentName
+        startedAt: 2000-01-23T04:56:07.000+00:00
+        roomName: roomName
+        customerName: customerName
+        transcript:
+          key: ""
+        extractedVariables:
+          key: ""
+        endedAt: 2000-01-23T04:56:07.000+00:00
+        recordingUrl: recordingUrl
+        to: to
+        direction: inbound
+        status: status
+    CallDetailResponse:
+      example:
+        call:
+          callId: callId
+          sentiment: sentiment
+          agentId: agentId
+          durationSeconds: 0
+          fromDid: fromDid
+          agentName: agentName
+          startedAt: 2000-01-23T04:56:07.000+00:00
+          roomName: roomName
+          customerName: customerName
+          transcript:
+            key: ""
+          extractedVariables:
+            key: ""
+          endedAt: 2000-01-23T04:56:07.000+00:00
+          recordingUrl: recordingUrl
+          to: to
+          direction: inbound
+          status: status
+        ok: true
+      properties:
+        ok:
+          example: true
+          type: boolean
+        call:
+          $ref: '#/components/schemas/CallDetail'
+      required:
+      - call
+      - ok
+      type: object
+    SipGatewayConfigResponse:
+      additionalProperties: true
+      example:
+        ok: true
+      properties:
+        ok:
+          example: true
+          type: boolean
+      type: object
+    SipGatewayNumbersResponse:
+      additionalProperties: true
+      example:
+        numbers:
+        - key: ""
+        - key: ""
+        ok: true
+      properties:
+        ok:
+          example: true
+          type: boolean
+        numbers:
+          items:
+            additionalProperties: true
+            type: object
+          type: array
+      type: object
+    transcribeAudio_request:
+      properties:
+        audio:
+          description: WAV / PCM / OGG / WebM audio (max 10 MB)
+          format: binary
+          type: string
+        language:
+          default: auto
+          example: hi
+          type: string
+        speaker_lock:
+          default: false
+          type: boolean
+      required:
+      - audio
+      type: object
+  securitySchemes:
+    BearerAuth:
+      bearerFormat: JWT or 7s_live_API_Key
+      description: "Paste the `accessToken` returned by `POST /v1/auth/login` (or\
+        \ `/register`), OR a revocable `7s_live_...` API key created via `POST /v1/auth/api-keys`."
+      scheme: bearer
+      type: http
+    EmbedKeyAuth:
+      description: Domain-locked Public Embed Key (`7s_pub_...`) generated inside
+        Developer Section → WebRTC Embed Keys.
+      in: header
+      name: x-embed-key
+      type: apiKey
+    SipAccountId:
+      in: header
+      name: x-account-id
+      type: apiKey
+    SipApiKey:
+      in: header
+      name: x-api-key
+      type: apiKey
+

@@ -1,0 +1,38 @@
+name: 7Silikon SDKs CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    # Weekly drift check against live OpenAPI spec (Mondays 03:30 UTC)
+    - cron: '30 3 * * 1'
+
+jobs:
+  generate-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Sync OpenAPI spec & regenerate all 8 SDKs
+        run: |
+          npm run sync
+          npm run generate
+          npm run verify
+
+      - name: Fail PR if generated SDKs are out of sync
+        if: github.event_name == 'pull_request'
+        run: |
+          git diff --exit-code openapi/ packages/

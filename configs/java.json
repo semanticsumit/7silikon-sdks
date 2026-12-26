@@ -1,0 +1,19 @@
+{
+  "groupId": "com.sevensilikon",
+  "artifactId": "sevensilikon-sdk",
+  "artifactVersion": "1.0.0",
+  "apiPackage": "com.sevensilikon.api",
+  "modelPackage": "com.sevensilikon.model",
+  "invokerPackage": "com.sevensilikon",
+  "library": "okhttp-gson",
+  "java8": true,
+  "dateLibrary": "java8",
+  "hideGenerationTimestamp": true,
+  "artifactUrl": "https://docs.7silikon.com/apis/",
+  "artifactDescription": "Official auto-generated Java SDK for the 7Silikon AI Calling, Speech & Telephony API.",
+  "developerName": "7Silikon",
+  "developerEmail": "support@7silikon.com",
+  "developerOrganization": "7Silikon",
+  "developerOrganizationUrl": "https://7silikon.com",
+  "licenseName": "MIT"
+}

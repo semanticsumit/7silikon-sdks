@@ -1,0 +1,2266 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "7Silikon AI Calling, Speech & Telephony API",
+    "version": "1.0.0",
+    "description": "Official REST & streaming API for 7Silikon **Kuhu TTS**, **Swarna STT**, **+91 Autonomous AI Voice Agents**, **Developer API Keys**, and **SIP Gateway**.\n\n**Quick Start Auth Flow:**\n1. Call `POST /v1/auth/register` or `POST /v1/auth/login` to receive a short-lived `accessToken` (1h JWT) and `refreshToken` (7d).\n2. Click **Authorize** above and paste the `accessToken` (or a persistent `7s_live_...` API Key from `POST /v1/auth/api-keys`).\n3. Execute any TTS, STT, Agents, or Outbound Voice Call endpoint directly.",
+    "contact": {
+      "name": "7Silikon API Support",
+      "url": "https://docs.7silikon.com/apis/",
+      "email": "support@7silikon.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.7silikon.com",
+      "description": "Production API Gateway"
+    },
+    {
+      "url": "https://aicall.7silikon.com/api",
+      "description": "Dashboard Alias"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Auth",
+      "description": "Register, Login, Token Refresh, and Authenticated Profile"
+    },
+    {
+      "name": "API Keys",
+      "description": "Manage persistent SHA-256 hashed `7s_live_...` Developer API Keys"
+    },
+    {
+      "name": "TTS (Kuhu)",
+      "description": "Low-latency Indian Text-to-Speech synthesis and voices"
+    },
+    {
+      "name": "STT (Swarna)",
+      "description": "Indian Speech-to-Text transcription and WebSocket stream setup"
+    },
+    {
+      "name": "Voice Calls",
+      "description": "Autonomous +91 outbound calls, call status, transcripts, and recordings"
+    },
+    {
+      "name": "Agents",
+      "description": "List workspace AI voice agents & start standalone WebRTC sessions (no number required)"
+    },
+    {
+      "name": "SIP Gateway",
+      "description": "7 Silikon managed SIP gateway config & DID inventory"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT or 7s_live_API_Key",
+        "description": "Paste the `accessToken` returned by `POST /v1/auth/login` (or `/register`), OR a revocable `7s_live_...` API key created via `POST /v1/auth/api-keys`."
+      },
+      "EmbedKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-embed-key",
+        "description": "Domain-locked Public Embed Key (`7s_pub_...`) generated inside Developer Section → WebRTC Embed Keys."
+      },
+      "SipAccountId": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-account-id"
+      },
+      "SipApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-api-key"
+      }
+    },
+    "schemas": {
+      "ErrorDetail": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "UNAUTHORIZED"
+          },
+          "message": {
+            "type": "string",
+            "example": "Missing Authorization: Bearer <token> header."
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorDetail"
+          }
+        }
+      },
+      "AuthUserSummary": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "tenantId": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "tenantName": {
+            "type": "string"
+          }
+        }
+      },
+      "AuthTokenResponse": {
+        "type": "object",
+        "required": [
+          "ok",
+          "accessToken",
+          "refreshToken",
+          "tokenType",
+          "expiresIn",
+          "scopes"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "example": true
+          },
+          "accessToken": {
+            "type": "string",
+            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+          },
+          "refreshToken": {
+            "type": "string",
+            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+          },
+          "tokenType": {
+            "type": "string",
+            "example": "Bearer"
+          },
+          "expiresIn": {
+            "type": "integer",
+            "example": 3600
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "tts",
+              "stt",
+              "calls",
+              "agents",
+              "ingest"
+            ]
+          },
+          "user": {
+            "$ref": "#/components/schemas/AuthUserSummary"
+          }
+        }
+      },
+      "RegisterRequest": {
+        "type": "object",
+        "required": [
+          "name",
+          "email",
+          "password"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Anika Sharma"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "dev@yourcompany.com"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "example": "StrongPass@123"
+          },
+          "companyName": {
+            "type": "string",
+            "example": "Acme Voice Pvt Ltd"
+          }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "dev@yourcompany.com"
+          },
+          "password": {
+            "type": "string",
+            "example": "StrongPass@123"
+          }
+        }
+      },
+      "RefreshTokenRequest": {
+        "type": "object",
+        "required": [
+          "refreshToken"
+        ],
+        "properties": {
+          "refreshToken": {
+            "type": "string"
+          }
+        }
+      },
+      "MeUser": {
+        "type": "object",
+        "required": [
+          "userId",
+          "tenantId",
+          "email",
+          "name",
+          "role",
+          "authType",
+          "scopes"
+        ],
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "tenantId": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "authType": {
+            "type": "string",
+            "enum": [
+              "jwt",
+              "api_key"
+            ]
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "WalletSummary": {
+        "type": "object",
+        "required": [
+          "balanceInr",
+          "currency"
+        ],
+        "properties": {
+          "balanceInr": {
+            "type": "number",
+            "format": "double",
+            "example": 480.5
+          },
+          "currency": {
+            "type": "string",
+            "example": "INR"
+          }
+        }
+      },
+      "MeResponse": {
+        "type": "object",
+        "required": [
+          "ok",
+          "user"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "example": true
+          },
+          "user": {
+            "$ref": "#/components/schemas/MeUser"
+          },
+          "wallet": {
+            "$ref": "#/components/schemas/WalletSummary",
+            "nullable": true
+          }
+        }
+      },
+      "ApiKeySummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "prefix",
+          "scopes"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "dkey_abc123"
+          },
+          "name": {
+            "type": "string",
+            "example": "Production Backend Key"
+          },
+          "prefix": {
+            "type": "string",
+            "example": "7s_live_ab12"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "tts",
+                "stt",
+                "calls",
+                "agents",
+                "ingest"
+              ]
+            }
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lastUsedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "revokedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ApiKeysListResponse": {
+        "type": "object",
+        "required": [
+          "ok",
+          "keys"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "example": true
+          },
+          "keys": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiKeySummary"
+            }
+          }
+        }
+      },
+      "CreateApiKeyRequest": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Production Backend Key"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "tts",
+                "stt",
+                "calls",
+                "agents",
+                "ingest"
+              ]
+            },
+            "example": [
+              "tts",
+              "stt",
+              "calls",
+              "agents"
+            ]
+          },
+          "expiresInDays": {
+            "type": "integer",
+            "nullable": true,
+            "example": 90
+          }
+        }
+      },
+      "CreateApiKeyResponse": {
+        "type": "object",
+        "required": [
+          "ok",
+          "apiKey",
+          "warning",
+          "key"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "example": true
+          },
+          "apiKey": {
+            "type": "string",
+            "example": "7s_live_xxxxxxxxxxxxxxxx"
+          },
+          "warning": {
+            "type": "string"
+          },
+          "key": {
+            "$ref": "#/components/schemas/ApiKeySummary"
+          }
+        }
+      },
+      "RevokeApiKeyResponse": {
+        "type": "object",
+        "required": [
+          "ok",
+          "revoked",
+          "id"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "example": true
+          },
+          "revoked": {
+            "type": "boolean",
+            "example": true
+          },
+          "id": {
+            "type": "string",
+            "example": "dkey_abc123"
+          }
+        }
+      },
+      "TtsVoice": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "gender",
+          "language",
+          "model",
+          "builtin"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "hindi_female"
+          },
+          "name": {
+            "type": "string",
+            "example": "Kuhu Hindi Female"
+          },
+          "gender": {
+            "type": "string",
+            "example": "female"
+          },
+          "language": {
+            "type": "string",
+            "example": "hi-IN"
+          },
+          "model": {
+            "type": "string",
+            "example": "kuhu-tts"
+          },
+          "builtin": {
+            "type": "boolean",
+            "example": true
+          },
+          "previewUrl": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "TtsVoicesResponse": {
+        "type": "object",
+        "required": [
+          "ok",
+          "voices"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "example": true
+          },
+          "voices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TtsVoice"
+            }
+          }
+        }
+      },
+      "TtsStreamRequest": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 2000,
+            "example": "नमस्ते! आपका ऑर्डर आज शाम 5 बजे तक डिलीवर हो जाएगा।"
+          },
+          "language": {
+            "type": "string",
+            "example": "hi"
+          },
+          "voice": {
+            "type": "string",
+            "example": "hindi_female"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "pcm_24000",
+              "pcm_16000",
+              "pcm_8000",
+              "wav",
+              "opus"
+            ],
+            "default": "wav"
+          }
+        }
+      },
+      "SttTranscribeResponse": {
+        "type": "object",
+        "required": [
+          "ok",
+          "model",
+          "language",
+          "result"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "example": true
+          },
+          "model": {
+            "type": "string",
+            "example": "swarna-stt"
+          },
+          "language": {
+            "type": "string",
+            "example": "auto"
+          },
+          "result": {
+            "type": "object",
+            "additionalProperties": true,
+            "example": {
+              "text": "मेरा ऑर्डर कहाँ है?"
+            }
+          }
+        }
+      },
+      "SttStreamResponse": {
+        "type": "object",
+        "required": [
+          "ok",
+          "wsUrl",
+          "protocol",
+          "recommendedChunkMs",
+          "encoding"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "example": true
+          },
+          "wsUrl": {
+            "type": "string",
+            "example": "wss://stt.7silikon.com/stream?lang=auto&sample_rate=8000&speaker_lock=true"
+          },
+          "protocol": {
+            "type": "string",
+            "example": "wss"
+          },
+          "recommendedChunkMs": {
+            "type": "integer",
+            "example": 20
+          },
+          "encoding": {
+            "type": "string",
+            "example": "linear16"
+          }
+        }
+      },
+      "AgentSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "language",
+          "direction",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "agent_loan_recovery_out"
+          },
+          "name": {
+            "type": "string",
+            "example": "Loan Recovery Assistant"
+          },
+          "role": {
+            "type": "string",
+            "nullable": true
+          },
+          "language": {
+            "type": "string",
+            "example": "hi-IN"
+          },
+          "direction": {
+            "type": "string",
+            "example": "both"
+          },
+          "status": {
+            "type": "string",
+            "example": "active"
+          }
+        }
+      },
+      "AgentsListResponse": {
+        "type": "object",
+        "required": [
+          "ok",
+          "agents"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "example": true
+          },
+          "agents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentSummary"
+            }
+          }
+        }
+      },
+      "IceServer": {
+        "type": "object",
+        "required": [
+          "urls"
+        ],
+        "properties": {
+          "urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "username": {
+            "type": "string"
+          },
+          "credential": {
+            "type": "string"
+          }
+        }
+      },
+      "WebRtcSessionRequest": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "example": "user_42"
+          },
+          "userName": {
+            "type": "string",
+            "example": "Rahul Sharma"
+          },
+          "language": {
+            "type": "string",
+            "example": "hi-IN"
+          },
+          "maxSessionSeconds": {
+            "type": "integer",
+            "minimum": 30,
+            "maximum": 3600,
+            "example": 300
+          },
+          "customVars": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "PublicWebRtcSessionRequest": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "example": "visitor_123"
+          },
+          "userName": {
+            "type": "string",
+            "example": "Website Visitor"
+          },
+          "language": {
+            "type": "string",
+            "example": "hi-IN"
+          },
+          "customVars": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "WebRtcSessionResponse": {
+        "type": "object",
+        "required": [
+          "ok",
+          "sessionId",
+          "roomName",
+          "token",
+          "serverUrl",
+          "expiresInSeconds",
+          "maxSessionSeconds"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "example": true
+          },
+          "sessionId": {
+            "type": "string",
+            "example": "webrtc-agent_abc-1234567890ab"
+          },
+          "roomName": {
+            "type": "string",
+            "example": "webrtc-agent_abc-1234567890ab"
+          },
+          "token": {
+            "type": "string"
+          },
+          "serverUrl": {
+            "type": "string",
+            "example": "wss://livekit.example.com"
+          },
+          "expiresInSeconds": {
+            "type": "integer",
+            "example": 300
+          },
+          "maxSessionSeconds": {
+            "type": "integer",
+            "example": 300
+          },
+          "iceServers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IceServer"
+            }
+          },
+          "widgetConfig": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "WebRtcSessionSummary": {
+        "type": "object",
+        "required": [
+          "sessionId",
+          "roomName",
+          "userId",
+          "status",
+          "durationSeconds"
+        ],
+        "properties": {
+          "sessionId": {
+            "type": "string"
+          },
+          "roomName": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "userName": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "example": "completed"
+          },
+          "durationSeconds": {
+            "type": "integer",
+            "example": 94
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          },
+          "sentiment": {
+            "type": "string",
+            "nullable": true
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "endedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "WebRtcSessionsListResponse": {
+        "type": "object",
+        "required": [
+          "ok",
+          "agentId",
+          "sessions"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "example": true
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "sessions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WebRtcSessionSummary"
+            }
+          }
+        }
+      },
+      "OutboundCallRequest": {
+        "type": "object",
+        "required": [
+          "to",
+          "agentId"
+        ],
+        "properties": {
+          "to": {
+            "type": "string",
+            "example": "+919876543210"
+          },
+          "fromDid": {
+            "type": "string",
+            "example": "+919228140208"
+          },
+          "agentId": {
+            "type": "string",
+            "example": "agent_loan_recovery_out"
+          },
+          "customerName": {
+            "type": "string",
+            "example": "Rahul Sharma"
+          },
+          "preferredLanguage": {
+            "type": "string",
+            "example": "hi-IN"
+          },
+          "customVars": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "OutboundCallResponse": {
+        "type": "object",
+        "required": [
+          "ok",
+          "callId",
+          "roomName",
+          "fromDid",
+          "to",
+          "agentId",
+          "status"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "example": true
+          },
+          "callId": {
+            "type": "string",
+            "example": "outbound-api-abc123"
+          },
+          "roomName": {
+            "type": "string",
+            "example": "outbound-api-abc123"
+          },
+          "fromDid": {
+            "type": "string",
+            "example": "+919228140208"
+          },
+          "to": {
+            "type": "string",
+            "example": "+919876543210"
+          },
+          "agentId": {
+            "type": "string",
+            "example": "agent_loan_recovery_out"
+          },
+          "status": {
+            "type": "string",
+            "example": "ringing"
+          }
+        }
+      },
+      "CallSummary": {
+        "type": "object",
+        "required": [
+          "callId",
+          "roomName",
+          "direction",
+          "status",
+          "durationSeconds"
+        ],
+        "properties": {
+          "callId": {
+            "type": "string"
+          },
+          "roomName": {
+            "type": "string"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "inbound",
+              "outbound"
+            ]
+          },
+          "fromDid": {
+            "type": "string",
+            "nullable": true
+          },
+          "to": {
+            "type": "string",
+            "nullable": true
+          },
+          "customerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "agentId": {
+            "type": "string",
+            "nullable": true
+          },
+          "agentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string"
+          },
+          "durationSeconds": {
+            "type": "integer"
+          },
+          "sentiment": {
+            "type": "string",
+            "nullable": true
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "endedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "CallsListResponse": {
+        "type": "object",
+        "required": [
+          "ok",
+          "calls"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "example": true
+          },
+          "calls": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CallSummary"
+            }
+          }
+        }
+      },
+      "CallDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/CallSummary"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "transcript": {
+                "type": "object",
+                "nullable": true,
+                "additionalProperties": true
+              },
+              "recordingUrl": {
+                "type": "string",
+                "nullable": true
+              },
+              "extractedVariables": {
+                "type": "object",
+                "nullable": true,
+                "additionalProperties": true
+              }
+            }
+          }
+        ]
+      },
+      "CallDetailResponse": {
+        "type": "object",
+        "required": [
+          "ok",
+          "call"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "example": true
+          },
+          "call": {
+            "$ref": "#/components/schemas/CallDetail"
+          }
+        }
+      },
+      "SipGatewayConfigResponse": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "example": true
+          }
+        }
+      },
+      "SipGatewayNumbersResponse": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "example": true
+          },
+          "numbers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/v1/auth/register": {
+      "post": {
+        "operationId": "register",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Register a developer workspace & issue Bearer tokens",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Account created and Bearer tokens issued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthTokenResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or weak password",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Email already registered",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/login": {
+      "post": {
+        "operationId": "login",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Login with email/password to obtain Bearer JWT tokens",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authenticated — returns accessToken & refreshToken",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthTokenResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid email or password",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account inactive or blocked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/refresh": {
+      "post": {
+        "operationId": "refreshToken",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Exchange a refreshToken for a fresh Bearer accessToken",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshTokenRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Fresh tokens issued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthTokenResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or expired refresh token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/me": {
+      "get": {
+        "operationId": "getMe",
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Get authenticated profile, scopes & wallet balance",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authenticated account summary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid Bearer token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/api-keys": {
+      "get": {
+        "operationId": "listApiKeys",
+        "tags": [
+          "API Keys"
+        ],
+        "summary": "List workspace Developer API keys (hashes & secrets hidden)",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Array of key summaries",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKeysListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createApiKey",
+        "tags": [
+          "API Keys"
+        ],
+        "summary": "Create a persistent revocable 7s_live_... API key (shown once)",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateApiKeyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "API key created — raw key returned ONCE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateApiKeyResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Owner/Admin role required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "revokeApiKey",
+        "tags": [
+          "API Keys"
+        ],
+        "summary": "Revoke a Developer API key immediately",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "API key ID (`dkey_...`)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Key revoked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevokeApiKeyResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Key not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tts/voices": {
+      "get": {
+        "operationId": "listTtsVoices",
+        "tags": [
+          "TTS (Kuhu)"
+        ],
+        "summary": "List ready built-in & workspace-cloned Kuhu TTS voices",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Available voice catalog",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TtsVoicesResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing \"tts\" scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tts/stream": {
+      "post": {
+        "operationId": "streamTts",
+        "tags": [
+          "TTS (Kuhu)"
+        ],
+        "summary": "Synthesize streaming speech (Kuhu TTS) across 14 Indian languages",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TtsStreamRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Audio stream bytes (WAV / PCM / Opus)",
+            "content": {
+              "audio/wav": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "audio/pcm": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "audio/ogg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid text or format",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing \"tts\" scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "TTS upstream not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stt/transcribe": {
+      "post": {
+        "operationId": "transcribeAudio",
+        "tags": [
+          "STT (Swarna)"
+        ],
+        "summary": "Transcribe audio file (Swarna STT) via multipart upload or raw bytes",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "audio"
+                ],
+                "properties": {
+                  "audio": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "WAV / PCM / OGG / WebM audio (max 10 MB)"
+                  },
+                  "language": {
+                    "type": "string",
+                    "default": "auto",
+                    "example": "hi"
+                  },
+                  "speaker_lock": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Transcription JSON payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SttTranscribeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing or invalid audio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing \"stt\" scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "STT upstream not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/stt/stream": {
+      "get": {
+        "operationId": "getSttStreamUrl",
+        "tags": [
+          "STT (Swarna)"
+        ],
+        "summary": "Get authenticated Swarna STT WebSocket streaming URL",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "lang",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "auto"
+            }
+          },
+          {
+            "name": "sample_rate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "8000",
+                "16000"
+              ],
+              "default": "8000"
+            }
+          },
+          {
+            "name": "speaker_lock",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ],
+              "default": "true"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns wss:// streaming URL and audio encoding settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SttStreamResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "STT WebSocket upstream not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/agents": {
+      "get": {
+        "operationId": "listAgents",
+        "tags": [
+          "Agents"
+        ],
+        "summary": "List active AI voice agents in the authenticated workspace",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of agents with IDs for outbound calling and WebRTC SDK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentsListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/agents/{id}/webrtc/session": {
+      "post": {
+        "operationId": "createWebRtcSession",
+        "tags": [
+          "Agents"
+        ],
+        "summary": "Create authenticated WebRTC voice session (Mode B — no phone number needed)",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "AI Agent ID"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebRtcSessionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Returns short-lived LiveKit token, serverUrl, roomName & iceServers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebRtcSessionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Insufficient wallet balance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Developer module required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Agent not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/agents/{id}/webrtc/public-session": {
+      "post": {
+        "operationId": "createPublicWebRtcSession",
+        "tags": [
+          "Agents"
+        ],
+        "summary": "Create domain-locked browser WebRTC session (Mode A — 7s_pub_ Embed Key)",
+        "security": [
+          {
+            "EmbedKeyAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "AI Agent ID"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicWebRtcSessionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Returns LiveKit token, serverUrl, roomName & widget appearance config",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebRtcSessionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid 7s_pub_ embed key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin not allowed or embed paused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/agents/{id}/webrtc/sessions": {
+      "get": {
+        "operationId": "listWebRtcSessions",
+        "tags": [
+          "Agents"
+        ],
+        "summary": "List WebRTC SDK session history for an agent",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of WebRTC sessions with external userId & summaries",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebRtcSessionsListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/calls/outbound": {
+      "post": {
+        "operationId": "createOutboundCall",
+        "tags": [
+          "Voice Calls"
+        ],
+        "summary": "Trigger an autonomous +91 outbound AI voice call",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutboundCallRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Call initiated (ringing)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutboundCallResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid phone or missing active caller DID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing \"calls\" scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Agent not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Number is on workspace DND / suppression list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/calls": {
+      "get": {
+        "operationId": "listCalls",
+        "tags": [
+          "Voice Calls"
+        ],
+        "summary": "List recent workspace calls",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recent calls list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallsListResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/calls/{id}": {
+      "get": {
+        "operationId": "getCall",
+        "tags": [
+          "Voice Calls"
+        ],
+        "summary": "Fetch call details, transcript, sentiment & recording URL",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Full call record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallDetailResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Call not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sip-gateway/config": {
+      "get": {
+        "operationId": "getSipGatewayConfig",
+        "tags": [
+          "SIP Gateway"
+        ],
+        "summary": "Fetch 7 Silikon managed SIP gateway configuration (masked key)",
+        "security": [
+          {
+            "SipAccountId": [],
+            "SipApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Gateway config",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SipGatewayConfigResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid SIP credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sip-gateway/numbers": {
+      "get": {
+        "operationId": "listSipGatewayNumbers",
+        "tags": [
+          "SIP Gateway"
+        ],
+        "summary": "List DID phone numbers on authenticated SIP gateway",
+        "security": [
+          {
+            "SipAccountId": [],
+            "SipApiKey": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "DID inventory",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SipGatewayNumbersResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid SIP credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

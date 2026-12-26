@@ -1,0 +1,8 @@
+{
+  "packageName": "sevensilikon",
+  "projectName": "sevensilikon",
+  "packageVersion": "1.0.0",
+  "packageUrl": "https://docs.7silikon.com/apis/",
+  "library": "urllib3",
+  "generateSourceCodeOnly": false
+}

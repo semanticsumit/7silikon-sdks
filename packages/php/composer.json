@@ -1,0 +1,40 @@
+{
+    "name": "7silikon/7silikon-php",
+    "version": "1.0.0",
+    "description": "Official REST & streaming API for 7Silikon **Kuhu TTS**, **Swarna STT**, **+91 Autonomous AI Voice Agents**, **Developer API Keys**, and **SIP Gateway**.  **Quick Start Auth Flow:** 1. Call `POST /v1/auth/register` or `POST /v1/auth/login` to receive a short-lived `accessToken` (1h JWT) and `refreshToken` (7d). 2. Click **Authorize** above and paste the `accessToken` (or a persistent `7s_live_...` API Key from `POST /v1/auth/api-keys`). 3. Execute any TTS, STT, Agents, or Outbound Voice Call endpoint directly.",
+    "keywords": [
+        "openapitools",
+        "openapi-generator",
+        "openapi",
+        "php",
+        "sdk",
+        "rest",
+        "api"
+    ],
+    "homepage": "https://openapi-generator.tech",
+    "license": "unlicense",
+    "authors": [
+        {
+            "name": "OpenAPI",
+            "homepage": "https://openapi-generator.tech"
+        }
+    ],
+    "require": {
+        "php": "^7.4 || ^8.0",
+        "ext-curl": "*",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "guzzlehttp/guzzle": "^7.3",
+        "guzzlehttp/psr7": "^1.7 || ^2.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^8.0 || ^9.0",
+        "friendsofphp/php-cs-fixer": "^3.5"
+    },
+    "autoload": {
+        "psr-4": { "SevenSilikon\\" : "lib/" }
+    },
+    "autoload-dev": {
+        "psr-4": { "SevenSilikon\\Test\\" : "test/" }
+    }
+}
