@@ -8,14 +8,14 @@ Single source-of-truth monorepo that auto-generates **strongly typed, idiomatic 
 
 | Language | Folder | Package Name | Registry (Phase 2) |
 | :--- | :--- | :--- | :--- |
-| TypeScript / JS | `packages/typescript` | `@7silikon/sdk` | npm *(pending login)* |
-| Python | `packages/python` | `sevensilikon` | PyPI *(pending login)* |
-| Dart / Flutter | `packages/dart` | `sevensilikon_sdk` | pub.dev *(pending login)* |
-| Java | `packages/java` | `com.sevensilikon:sevensilikon-sdk` | JitPack / Maven Central |
-| Kotlin | `packages/kotlin` | `com.sevensilikon:sevensilikon-kotlin` | JitPack / Maven Central |
-| Go | `packages/go` | `github.com/semanticsumit/7silikon-sdks/packages/go` | Go Modules (`packages/go/v1.0.0`) |
-| Swift | `packages/swift` | `SevenSilikonSDK` | SwiftPM (`v1.0.0`) |
-| PHP | `packages/php` | `sevensilikon/sdk` | Packagist *(connect repo URL)* |
+| TypeScript / JS | `packages/typescript` | `@7silikon/sdk` | **LIVE** — [npm](https://www.npmjs.com/package/@7silikon/sdk) (`npm i @7silikon/sdk`) |
+| Python | `packages/python` | `sevensilikon` | **LIVE** — [PyPI](https://pypi.org/project/sevensilikon/) (`pip install sevensilikon`) |
+| Dart / Flutter | `packages/dart` | `sevensilikon_sdk` | **LIVE** — [pub.dev](https://pub.dev/packages/sevensilikon_sdk) (`dart pub add sevensilikon_sdk`) |
+| Java | `packages/java` | `com.sevensilikon:sevensilikon-sdk` | JitPack (`v1.0.0`) / Maven Central *(Phase 2)* |
+| Kotlin | `packages/kotlin` | `com.sevensilikon:sevensilikon-kotlin` | JitPack (`v1.0.0`) / Maven Central *(Phase 2)* |
+| Go | `packages/go` | `github.com/semanticsumit/7silikon-sdks/packages/go` | **LIVE** — `proxy.golang.org` (`packages/go/v1.0.0`) |
+| Swift | `packages/swift` | `SevenSilikonSDK` | **LIVE** — SwiftPM (`v1.0.0`) |
+| PHP | `packages/php` | `sevensilikon/sdk` | **LIVE** — [Packagist](https://packagist.org/packages/sevensilikon/sdk) (`composer require sevensilikon/sdk`) |
 
 ## Commands
 
